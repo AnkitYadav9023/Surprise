@@ -1,0 +1,352 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy new Year!!</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+<style>
+  body { margin:0; background:#12060a; display:grid; place-items:center; min-height:100vh; }
+  canvas { width:100%; max-width:486px; }
+  button { font:600 26px 'Dancing Script', cursive; color:#fff; background:#d62a62; border:0; border-radius:30px;
+           padding:10px 44px; margin:10px 0 24px; box-shadow:0 0 22px #ff2f75; cursor:pointer; }
+  button[hidden] { display:none; }
+</style>
+</head>
+<body>
+<main style="width:100%;max-width:486px;text-align:center">
+<canvas id="c" width="972" height="1250"></canvas>
+<button id="next" hidden>Next ♥</button>
+<div id="gate" style="position:fixed;inset:0;display:grid;place-items:center;background:#12060a">
+  <button>Open ♥</button>
+</div>
+</main>
+<script>
+// ===== YAHAN EDIT KARO =====
+const NAME    = "Naghma Ji...";
+const MESSAGE = "Happy new Year 2027!❤️";
+const COUNT   = 3;    // countdown kitne se shuru ho
+const PHOTO   = "image.jpeg";
+const LETTER = `As this year comes to an end, I just want to tell you something special. ❤️
+
+I know 2026 hasn't been the easiest year for you. Maybe there were days when you smiled in front of everyone but weren't actually feeling okay from inside. I genuinely hope ki aap ab pehle se better feel kar rahi hain.
+
+Please remember, what happened in your past doesn't define your worth. Kisi ke chale jaane se aapki value kabhi kam nahi ho jaati. You deserve happiness, genuine love, respect and someone who understands you without making you explain everything.
+
+Healing takes time, so never force yourself to be okay.
+
+And honestly, maine kabhi nahi socha tha ki hum itne achhe dost ban jayenge. I never imagined ki humari itni achhi bonding ho jayegi and that I would get the chance to be there for you during your tough times.
+
+I'm genuinely glad that we became friends. I don't know what the future holds, but I really hope humari ye friendship hamesha aise hi bani rahe.
+
+And don't worry, 2027 mein bhi main aapko utna hi pareshan karunga jitna abhi karta hoon. 😂
+
+Aap bhi hamesha ki tarah kehti rahiyega "Muh tod dungi", "Shut up", "I hate you", "Baat nahi karungi", "Aap bahut gande hain" and all those other complaints.
+
+Aur haan, meri flirting bhi continue rahegi, chahe aap kitni baar ignore kar dein ya mujhe sudharne ki advice dein. Compliments dena, aapki taang kheenchna, silly jokes karna aur aapke reactions enjoy karna, kuch bhi band nahi hone wala. 😂❤️
+
+I'll keep finding reasons to make you smile, even on days when you don't feel like smiling.
+
+As we enter 2027, I wish you endless happiness, peace, success, beautiful memories and countless reasons to smile. May you achieve everything you've been working for, meet wonderful people and experience all the beautiful things life has to offer.
+
+And whenever you feel low, overthink or simply need someone to listen, remember that you don't have to deal with everything alone. I'll always try my best to be there for you.
+
+Let's leave all the painful memories and disappointments in 2026, take the lessons with us and welcome 2027 with a fresh mindset and a beautiful smile.
+
+Thank you for becoming such a wonderful part of my life. Maybe 2026 wasn't perfect, but becoming friends with you was definitely one of its beautiful surprises.
+
+Stay happy, keep smiling, keep achieving great things and please never stop being the person you are.
+
+And haan, mujhse pareshan hote rahiye, because I'm definitely not going to stop anytime soon. 😂❤️
+
+Happy New Year 2027, Naghma Ji! May this year be as beautiful and special as you are. ❤️✨`;
+
+const FROM    = "Ankit Sirrrrrr❤️";
+const MUSIC   = "music.mp3";  // gaana, isi folder me rakho
+// Page 2 ki photos: jitni chaho utne naam likho
+const PHOTOS  = ["image2.jpeg","image5.jpeg","image4.jpeg","image3.jpeg","image6.jpeg","image.jpeg"];
+// ===========================
+
+const c = document.getElementById("c"), x = c.getContext("2d");
+const img = new Image();
+if (PHOTO) img.src = PHOTO;
+
+const rand = n => { const v = Math.sin(n * 91.7) * 43758.5; return v - Math.floor(v); };
+
+function text(s, y, size, color, font) {
+  x.font = `${size}px ${font}`;
+  x.textAlign = "center";
+  x.fillStyle = color;
+  x.shadowColor = "#ff3d7f";
+  x.shadowBlur = 24;
+  x.fillText(s, 254, y, 440);
+  x.shadowBlur = 0;
+}
+
+function shape(points, color) {
+  x.beginPath();
+  points.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b));
+  x.closePath();
+  x.fillStyle = color;
+  x.fill();
+  x.strokeStyle = "#ff8fb4";
+  x.lineWidth = 2;
+  x.stroke();
+}
+
+function circle(a, b, r, color) {
+  x.beginPath();
+  x.arc(a, b, r, 0, Math.PI * 2);
+  x.fillStyle = color;
+  x.fill();
+}
+
+function seal() {          // gulab
+  circle(248, 314, 18, "#e0103c");
+  circle(252, 336, 18, "#a80a2c");
+  circle(262, 322, 17, "#e0103c");
+  circle(251, 325, 16, "#a80a2c");
+  circle(257, 329, 14, "#e0103c");
+}
+
+const ease = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
+
+function front() {
+  shape([[104,215],[255,328],[104,419]], "#b91d52");
+  shape([[406,215],[255,328],[406,419]], "#b91d52");
+  shape([[104,419],[255,310],[406,419]], "#cf2b62");
+}
+
+// message ko lines me todta hai
+function lines() {
+  x.font = "26px 'Dancing Script', cursive";
+  const out = [];
+  for (const para of LETTER.split("\n")) {
+    let line = "";
+    for (const word of para.split(" ")) {
+      if (line && x.measureText(line + " " + word).width > 340) { out.push(line); line = word; }
+      else line += (line ? " " : "") + word;
+    }
+    out.push(line);
+  }
+  return out;
+}
+const letterHeight = () => Math.max(545, 338 + lines().length * 34 + 80);
+
+function setHeight(h) {
+  if (c.height !== h * 2) c.height = h * 2;
+  x.setTransform(2, 0, 0, 2, 0, 0);
+}
+
+// chitthi: 400 chaudi, lambai message ke hisaab se
+function letter(left, top, k, u) {
+  x.save();
+  x.translate(left, top);
+  x.scale(k, k);
+  x.fillStyle = "#fff0f4";
+  x.shadowColor = "#ff2f75";
+  x.shadowBlur = 30;
+  const H = letterHeight();
+  x.fillRect(0, 0, 400, H);
+  x.shadowBlur = 0;
+
+  x.save();
+  x.beginPath();
+  x.roundRect(90, 24, 220, 220, 24);
+  x.fillStyle = "#f3b6c8";
+  x.fill();
+  x.clip();
+  if (img.complete && img.naturalWidth) {
+    const s = Math.min(img.width, img.height);
+    x.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 90, 24, 220, 220);
+  }
+  x.restore();
+
+  x.textAlign = "center";
+  x.fillStyle = "#8f1540";
+  x.globalAlpha = ease((u - 3.2) / 0.8);
+  x.font = "34px 'Dancing Script', cursive";
+  x.fillText("Dear " + NAME + " ♥", 200, 292, 360);
+
+  x.globalAlpha = ease((u - 4) / 1);
+  x.font = "26px 'Dancing Script', cursive";
+  lines().forEach((l, i) => x.fillText(l, 200, 338 + i * 34, 360));
+
+  x.globalAlpha = ease((u - 5) / 0.8);
+  x.fillText("With love, " + FROM, 200, H - 25, 360);
+  x.restore();
+}
+
+let start = null;
+c.onclick = () => { start = null; page = 1; };   // tap karke dobara chalao
+
+// ===== MUSIC =====
+const song = new Audio(MUSIC);
+song.loop = true;
+song.volume = 0.6;
+const gate = document.getElementById("gate");
+gate.onclick = () => {              // tap ke bina browser music nahi chal  ata
+  song.play().catch(() => {});
+  start = null;                     // countdown yahin se shuru
+  gate.remove();
+};
+
+// ===== PAGE 2: party =====
+let page = 1, since = null;
+const nextBtn = document.getElementById("next");
+nextBtn.onclick = () => { page = 2; since = null; nextBtn.hidden = true; scrollTo(0, 0); };
+const pics = PHOTOS.map(src => { const i = new Image(); i.src = src; return i; });
+
+function heart(a, b, r, color) {
+  x.beginPath();
+  x.moveTo(a, b + r);
+  x.bezierCurveTo(a - 2 * r, b - r / 2, a - r / 2, b - 1.6 * r, a, b - r / 2);
+  x.bezierCurveTo(a + r / 2, b - 1.6 * r, a + 2 * r, b - r / 2, a, b + r);
+  x.fillStyle = color;
+  x.fill();
+}
+
+function flower(a, b, r, spin, color) {
+  for (let i = 0; i < 5; i++) {
+    const g = spin + i * Math.PI * 0.4;
+    circle(a + Math.cos(g) * r, b + Math.sin(g) * r, r * 0.7, color);
+  }
+  circle(a, b, r * 0.55, "#ffd45c");
+}
+
+function rockets(t, H) {
+  for (let i = 0; i < 7; i++) {
+    const p = (t * 0.45 + i / 7) % 1;
+    const round = Math.floor(t * 0.45 + i / 7);
+    const px = 40 + rand(i * 7 + round) * 406;
+    const top = 60 + rand(i * 13 + round) * (H * 0.55);
+    const color = `hsl(${rand(i + round * 3) * 360},100%,68%)`;
+    if (p < 0.4) {                                  // rocket upar
+      const y = H - (H - top) * ease(p / 0.4);
+      x.fillStyle = color;
+      x.fillRect(px - 2, y, 4, 14);
+      x.fillStyle = "#ffb347";
+      for (let j = 1; j < 8; j++) x.fillRect(px - 1 + Math.sin(j * 7 + t * 30) * 3, y + 14 + j * 7, 2, 4);
+    } else {                                        // phatna
+      const q = (p - 0.4) / 0.6;
+      x.globalAlpha = 1 - q;
+      for (let j = 0; j < 48; j++) {
+        const g = j * Math.PI / 24, d = ease(q * 1.5) * (j % 2 ? 100 : 62);
+        circle(px + Math.cos(g) * d, top + Math.sin(g) * d + q * q * 60, 2.5, color);
+      }
+      x.globalAlpha = 1;
+    }
+  }
+}
+
+function party(t) {
+  if (since === null) since = t;
+  const u = t - since;
+  const rows = Math.ceil(pics.length / 2);
+  const H = Math.max(625, 130 + rows * 230 + 40);
+  setHeight(H);
+  x.fillStyle = "#14040a";
+  x.fillRect(0, 0, 486, H);
+  rockets(t, H);
+  text("Happy New Year " + NAME, 70, 40, "#ffe9f0", "'Dancing Script', cursive");
+
+  pics.forEach((p, i) => {                          // polaroid photos
+    const k = ease((u - 0.3 - i * 0.35) / 0.6);
+    if (!k) return;
+    x.save();
+    x.translate(134 + (i % 2) * 220, 225 + Math.floor(i / 2) * 230 + (i % 2) * 20);
+    x.rotate((i % 2 ? 0.09 : -0.09) + Math.sin(t * 1.5 + i) * 0.03);
+    x.scale(k, k);
+    x.shadowColor = "#ff2f75";
+    x.shadowBlur = 25;
+    x.fillStyle = "#fff6f8";
+    x.fillRect(-90, -100, 180, 205);
+    x.shadowBlur = 0;
+    x.fillStyle = "#f3b6c8";
+    x.fillRect(-80, -90, 160, 160);
+    if (p.complete && p.naturalWidth) {
+      const s = Math.min(p.width, p.height);
+      x.drawImage(p, (p.width - s) / 2, (p.height - s) / 2, s, s, -80, -90, 160, 160);
+    }
+    heart(0, 89, 9, "#d62a62");
+    x.restore();
+  });
+
+  for (let i = 0; i < 34; i++) {                    // udte dil aur phool
+    const y = H + 30 - ((t * (35 + rand(i) * 55) + rand(i + 40) * (H + 60)) % (H + 60));
+    const a = rand(i + 80) * 486 + Math.sin(t * 2 + i) * 18;
+    const r = 6 + rand(i + 120) * 6;
+    x.globalAlpha = 0.85;
+    if (i % 2) heart(a, y, r, i % 4 === 1 ? "#ff4d85" : "#ff9cbc");
+    else flower(a, y, r, t + i, i % 4 ? "#ffb3d1" : "#ff6f91");
+    x.globalAlpha = 1;
+  }
+}
+
+function draw(ms) {
+  const t = ms / 1000;
+  if (page === 2) { party(t); requestAnimationFrame(draw); return; }
+  const H = letterHeight();
+  const VH = Math.max(625, H + 120);
+  setHeight(VH);
+  if (start === null) start = t;
+  const bg = x.createRadialGradient(254, 310, 40, 254, 310, 420);
+  bg.addColorStop(0, "#260a13");
+  bg.addColorStop(1, "#0d0307");
+  x.fillStyle = bg;
+  x.fillRect(0, 0, 486, VH);
+
+  // taare
+  x.fillStyle = "#ffe3ec";
+  for (let i = 0; i < 70; i++) {
+    x.globalAlpha = 0.25 + 0.7 * Math.abs(Math.sin(t + i));
+    x.fillRect(rand(i) * 486, rand(i + 200) * VH, 2, 2);
+  }
+  x.globalAlpha = 1;
+
+  const u = t - start - COUNT;        // countdown ke baad ka time
+  const open = ease(u / 0.8);         // flap khulta hai
+  const rise = ease((u - 0.8) / 1.2); // chitthi bahar aati hai
+  const big  = ease((u - 2) / 1.2);   // chitthi badi hoti hai
+
+  if (u < 0) text(Math.ceil(-u), 136, 96, "#ff9cbc", "bold system-ui");
+
+  // lifafa
+  x.save();
+  x.globalAlpha = 1 - big;
+  x.shadowColor = "#ff2f75";
+  x.shadowBlur = 40;
+  shape([[104,215],[406,215],[406,419],[104,419]], "#8f1540");
+  x.shadowBlur = 0;
+  if (u > 0.4) shape([[104,215],[255,215 - 110 * open],[406,215]], "#e8548a");
+  x.restore();
+
+  if (u > 0.8 && big === 0) {
+    x.save();
+    x.beginPath();
+    x.rect(0, 0, 486, 419);
+    x.clip();
+    letter(131, 230 - 170 * rise, 0.62, u);
+    x.restore();
+  }
+
+  x.save();
+  x.globalAlpha = 1 - big;
+  front();
+  if (u <= 0.4) {
+    shape([[104,215],[255,328 - 226 * open],[406,215]], "#de3a70");
+    seal();
+  }
+  text("for " + NAME, 404, 34, "#ffe9f0", "'Dancing Script', cursive");
+  if (u < 0) text(MESSAGE, 498, 30, "#ffe9f0", "'Dancing Script', cursive");
+  x.restore();
+
+  if (big > 0) letter(131 - 88 * big, 60 - 20 * big, 0.62 + 0.38 * big, u);
+  if (u > 3) text("Happy New Year", 40 + H + 50, 30, "#ffe9f0", "'Dancing Script', cursive");
+  nextBtn.hidden = u < 6;
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
